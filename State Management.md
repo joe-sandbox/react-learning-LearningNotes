@@ -75,3 +75,51 @@ Only used by this component? {
 ```
 
 > Important React Concept: **Lifting state up**.
+
+This pattern is used when a sibling component needs to access the state of a component. We simply "lift up" the state to the parent closest parent component. In order to maintain the full circle of state management in React, we pass down to to the child both state and setState function.
+
+Example, we start with a Promotions component that supports the coupons feature, and also we have a Total component, which provides the total amount needed to be paid during Checkout (parent component):
+
+```JSX
+function Promotions(){
+    const [coupons, setCoupons] = useState();
+}
+
+function Total(){
+    ...
+}
+function Checkout(){
+    ...
+}
+
+```
+
+In order for Total to be able to access the Coupons inside Promotions we apply the lift-up pattern.
+
+```JSX
+
+function Promotions({coupons, onApplyCoupons}){
+    function handleApplyCoupon(value){
+        // use coupon value and setCoupons function
+    }
+    ...
+}
+
+function Total({coupons}){
+    ... // Do whateever is needed with coupons
+}
+
+function Checkout(){
+    const [coupons, setCoupons] = useState();
+
+    return ({
+        <div>
+            <Promotions coupons = {coupons},onApplyCoupons={setCoupons} />
+            <Promotions coupons = {coupons} />
+        </div>
+    })
+}
+
+```
+
+This way the state itself lives in the parent component, including its setState function and is passed to the child components. The child can now access them and work with them.
